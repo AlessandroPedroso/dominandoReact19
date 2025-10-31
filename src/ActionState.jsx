@@ -1,18 +1,24 @@
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 
 export function ActionState() {
 
-  function handleSubmit(prevState,formData){
+  const [estadoAnterior,setEstadoAnterior] = useState()
+
+  async function handleSubmit(prevState,formData){
+    await new Promise((resolve,reject) => setTimeout (()=> resolve(), 2500))
+
     const nome = formData.get('nome')
     console.log(prevState)
+    setEstadoAnterior(prevState)
 
     if(nome.length < 4){
       return {text:"Digite um nome maior!"}
     }
 
-    return {text:`Bem Vindo ${nome}`}
+    return {text:`${nome}`}
   }
-  const [state,formAction] = useActionState(handleSubmit,null)
+  // const [state,formAction] = useActionState(handleSubmit,{text:"Sem nenhum nome..."})
+  const [state,formAction,pending] = useActionState(handleSubmit,null)
 
 
   return (
@@ -23,11 +29,13 @@ export function ActionState() {
 
       <input type="text" placeholder="Digite seu nome" name="nome" />
 
-      <button type="submit">Cadastrar</button>
+      <button type="submit" disabled={pending}>{pending?"Enviando...":"Cadastrar"}</button>
 
       </form>
 
-      {state && <h1>{state.text}</h1>}
+      {estadoAnterior && <h2>Nome Anterior: {estadoAnterior.text}</h2>}
+      {state && <h1>Bem vindo {state.text}</h1>}
+
 
     </div>
   )
